@@ -97,7 +97,7 @@ async function chamarGemini(partes, instrucao, esperaJSON = true) {
   try { sessionStorage.setItem("cv_chamadas", String(chamadasFeitas)); } catch { /* ignora */ }
   atualizarContador();
 
-  const modelo = $("modelo").value.trim() || "gemini-2.5-flash";
+  const modelo = $("modelo").value.trim() || "gemini-3.8-flash";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`;
 
   const corpo = {
@@ -408,9 +408,15 @@ $("arquivoAudio").addEventListener("change", () => {
     setStatus("statusAudio", "erro", "Áudio muito grande (máximo 15 MB).");
     return;
   }
-  audioAtual = arq;
-  mostrarAudio(arq);
-  setStatus("statusAudio", "ok", "Áudio carregado. Clique em 'Transcrever e avaliar'.");
+  setStatus("statusAudio", "carregando", "Preparando o áudio...");
+  // Converte qualquer formato (ex.: .m4a do celular, .ogg do WhatsApp) para WAV, aceito pela API
+  converterParaWav(arq)
+    .then((wav) => { audioAtual = wav; })
+    .catch(() => { audioAtual = arq; })
+    .finally(() => {
+      mostrarAudio(audioAtual);
+      setStatus("statusAudio", "ok", "Áudio carregado. Clique em 'Transcrever e avaliar'.");
+    });
 });
 
 function mostrarAudio(blob) {
