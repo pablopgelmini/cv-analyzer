@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV Analyzer — Análise inteligente de currículos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <span class="logo">CV</span>
+      <div>
+        <h1>CV Analyzer</h1>
+        <p>Análise de currículo com IA: leitura do documento, análise e treino de entrevista por voz</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Aviso ético fixo (transparência) -->
+  <div class="aviso-ia" role="note">
+    <strong>⚠️ Conteúdo gerado por Inteligência Artificial.</strong>
+    Os resultados podem conter erros ou imprecisões e <strong>não substituem a avaliação de um recrutador humano</strong>.
+    Use como apoio e revise tudo antes de tomar decisões.
+  </div>
+
+  <main class="layout">
+    <section class="coluna-principal">
+
+      <!-- CONFIGURAÇÃO -->
+      <div class="card" id="card-config">
+        <h2>0. Configuração</h2>
+        <label for="apiKey">Chave de API do Google Gemini (Google AI Studio)</label>
+        <div class="linha">
+          <input type="password" id="apiKey" placeholder="Cole aqui sua chave (ela fica só na memória desta aba)" autocomplete="off">
+          <button type="button" class="secundario" id="btnMostrarChave">Mostrar</button>
+        </div>
+        <label for="modelo">Modelo</label>
+        <input type="text" id="modelo" value="gemini-2.5-flash">
+        <p class="dica">A chave não é salva no código nem enviada a nenhum servidor além da API do Google.</p>
+        <p class="dica" id="contadorUso">Limite de uso desta sessão: 0 de 20 chamadas de IA.</p>
+      </div>
+
+      <!-- SERVIÇO 1: VISÃO -->
+      <div class="card">
+        <h2>1. Currículo <span class="tag tag-visao">IA de Visão</span></h2>
+        <p class="dica">Envie uma <strong>foto, print ou PDF</strong> do currículo para a IA ler, ou cole o texto diretamente abaixo.</p>
+        <div class="linha">
+          <input type="file" id="arquivoCV" accept="image/png,image/jpeg,image/webp,application/pdf">
+          <button type="button" id="btnLerCV">Ler documento com IA</button>
+        </div>
+        <img id="previewCV" class="preview oculto" alt="Pré-visualização do currículo enviado">
+        <div class="status" id="statusVisao"></div>
+
+        <label for="textoCV">Texto do currículo <span class="dica">(revise o que a IA leu antes de continuar)</span></label>
+        <textarea id="textoCV" rows="10" placeholder="O texto do currículo aparece aqui depois da leitura, ou cole-o manualmente."></textarea>
+        <!-- Controle ético: revisão humana obrigatória do que a IA de visão leu -->
+        <label class="check oculto" id="caixaRevisao">
+          <input type="checkbox" id="revisado">
+          👤 Conferi o texto lido pela IA e corrigi eventuais erros (obrigatório antes da análise).
+        </label>
+
+        <!-- Controle ético: dados sensíveis -->
+        <div id="alertaSensivel" class="alerta oculto">
+          <strong>🔒 Possíveis dados pessoais sensíveis encontrados:</strong>
+          <ul id="listaSensivel"></ul>
+          <p>Esses dados não são necessários para a análise. Recomendamos removê-los antes de enviar para a IA.</p>
+          <button type="button" id="btnMascarar">Remover/mascarar dados automaticamente</button>
+        </div>
+      </div>
+
+      <!-- SERVIÇO 2: LLM -->
+      <div class="card">
+        <h2>2. Análise do currículo <span class="tag tag-texto">IA de Texto (LLM)</span></h2>
+        <label for="textoVaga">Descrição da vaga desejada <span class="dica">(opcional, mas melhora a análise)</span></label>
+        <textarea id="textoVaga" rows="4" placeholder="Ex.: Estágio em redes de computadores — conhecimentos em TCP/IP, Packet Tracer..."></textarea>
+        <label class="check">
+          <input type="checkbox" id="consentimento">
+          Entendo que o texto será enviado para um serviço de IA externo (Google Gemini) e que revisei/removi dados pessoais desnecessários.
+        </label>
+        <button type="button" id="btnAnalisar">Analisar currículo</button>
+        <div class="status" id="statusTexto"></div>
+        <div id="resultadoAnalise" class="resultado oculto"></div>
+      </div>
+
+      <!-- SERVIÇO 3: ÁUDIO -->
+      <div class="card">
+        <h2>3. Treino de entrevista por voz <span class="tag tag-audio">IA de Áudio</span></h2>
+        <p class="dica">Depois da análise, a IA sugere uma pergunta de entrevista. Grave sua resposta (até 60 s) ou envie um arquivo de áudio: a IA transcreve sua fala e dá um feedback.</p>
+        <div class="pergunta" id="perguntaEntrevista">Faça a análise do currículo primeiro para receber uma pergunta personalizada.</div>
+        <div class="linha">
+          <button type="button" id="btnGravar">🎙️ Gravar resposta</button>
+          <button type="button" class="secundario" id="btnParar" disabled>⏹️ Parar</button>
+          <input type="file" id="arquivoAudio" accept="audio/*">
+        </div>
+        <audio id="playerAudio" controls class="oculto"></audio>
+        <button type="button" id="btnAvaliarAudio" disabled>Transcrever e avaliar resposta</button>
+        <div class="status" id="statusAudio"></div>
+        <div id="resultadoAudio" class="resultado oculto"></div>
+      </div>
+    </section>
+
+    <!-- HISTÓRICO -->
+    <aside class="coluna-lateral">
+      <div class="card">
+        <h2>Histórico da sessão</h2>
+        <p class="dica">Fica só neste navegador e some ao fechar a aba.</p>
+        <ul id="historico" class="historico"><li class="vazio">Nada por aqui ainda.</li></ul>
+        <button type="button" class="secundario" id="btnLimparHistorico">Limpar histórico</button>
+      </div>
+      <div class="card escopo">
+        <h2>O que o sistema faz (e não faz)</h2>
+        <ul>
+          <li>✅ Lê e analisa currículos e dá sugestões de melhoria.</li>
+          <li>✅ Treina respostas de entrevista.</li>
+          <li>❌ Não decide contratação nem ranqueia candidatos.</li>
+          <li>❌ Não considera nome, idade, gênero, etnia, foto ou estado civil.</li>
+          <li>❌ Recusa pedidos fora do tema (ex.: inventar experiências falsas).</li>
+          <li>⏱️ Limite de 20 chamadas de IA por sessão e intervalo mínimo de 5 s entre chamadas.</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="rodape">
+    CV Analyzer — TI II: Sistemas Inteligentes · PUC Minas · 2026/2 · Pablo Sousa e Silva Gelmini
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
